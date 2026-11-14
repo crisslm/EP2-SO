@@ -1,0 +1,4 @@
+# Somente para regeneração dos gráficos e verificação; LaTeX é instalado à parte.
+matplotlib==3.11.2
+pypdf==7.0.1
+pdfplumber==0.11.10

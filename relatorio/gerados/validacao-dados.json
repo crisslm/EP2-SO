@@ -1,0 +1,30 @@
+{
+  "rodadas": 10100,
+  "grupos": 202,
+  "repeticoes_por_grupo": 50,
+  "proporcoes": 101,
+  "rw_menor": 101,
+  "menor_ganho": {
+    "leitores": "1",
+    "escritores": "99",
+    "repeticoes": "50",
+    "rw_ms": "111.300000",
+    "sl_ms": "116.140000",
+    "ganho_percentual": "4.167384"
+  },
+  "maior_ganho": {
+    "leitores": "100",
+    "escritores": "0",
+    "repeticoes": "50",
+    "rw_ms": "7.780000",
+    "sl_ms": "116.260000",
+    "ganho_percentual": "93.308103"
+  },
+  "base_sha256": "2429cdead466d0de776c73f0576aadd69730fb830b11c12a4a4f6f345668bd32",
+  "arquivos_sha256": {
+    "CONCLUIDO": "4f2de859aa1796fc1a89a1fde392e40f2c93731b13a614453d707e41bb7ba891",
+    "ambiente.txt": "003e88a8a89ccb7eb5332a0a3f48257e49d55d563ca1e6bb4c4b090fc4d53ae6",
+    "medias.csv": "dacbb87bdebc30bd6d635b54d71c821494695a9cd351f7d48acc64f2b5a89098",
+    "rodadas.csv": "5d9d704e757b0ec440a0580dcf228d7ad4e61f03525cb205201f195c150ca2e0"
+  }
+}

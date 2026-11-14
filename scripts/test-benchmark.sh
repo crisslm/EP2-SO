@@ -12,5 +12,8 @@ mapfile -d '' sources < <(find "$repo_root/src/main/java/usp" \
     ! -name 'Main.java' ! -name 'Exercicio.java' -print0)
 
 javac --release 21 -d "$classes_dir" "${sources[@]}" \
-    "$repo_root/src/test/java/usp/BenchmarkRegressionChecks.java"
+    "$repo_root/src/test/java/usp/BenchmarkRegressionChecks.java" \
+    "$repo_root/src/test/java/usp/RequirementsChecks.java"
 java -cp "$classes_dir" usp.BenchmarkRegressionChecks
+cd "$repo_root"
+java -cp "$classes_dir" usp.RequirementsChecks

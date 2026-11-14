@@ -24,6 +24,16 @@ public class ThreadsManager {
     }
 
     public void create(){
+        if (writers < 0 || readers < 0 || writers > 100 || readers > 100
+                || writers + readers != 100) {
+            throw new IllegalArgumentException("A rodada deve ter exatamente 100 leitores/escritores");
+        }
+        if (threads == null || threads.length != 100) {
+            throw new IllegalArgumentException("O arranjo deve ter 100 posições");
+        }
+        for (Thread thread : threads) {
+            if (thread != null) throw new IllegalArgumentException("O arranjo deve estar vazio");
+        }
         Random random = new Random();
         int aux1 = writers;
         while(aux1 > 0){

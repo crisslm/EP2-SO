@@ -1,0 +1,8 @@
+modo=completo
+inicio=2026-11-09T23:06:14.720516977Z
+java=27.0.1.0.2+1
+vm=OpenJDK 64-Bit Server VM
+os=Linux 7.2.15-1-omarchy
+arch=amd64
+processadores=12
+base_sha256=2429cdead466d0de776c73f0576aadd69730fb830b11c12a4a4f6f345668bd32

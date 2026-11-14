@@ -1,4 +1,5 @@
 target/
+/docs/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
@@ -37,3 +38,14 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Arquivos auxiliares locais do relatório ###
+/relatorio/CONTEXTO-PROXIMA-SESSAO.md
+/relatorio/REVISAO-FINAL.md
+/relatorio/dados/.gitkeep
+/relatorio/dados/coleta-final/
+/relatorio/graficos/.gitkeep
+/relatorio/graficos/comparacao-coletas.png
+/relatorio/referencias.tex
+/relatorio/relatorio-final.log
+/relatorio/relatorio.md

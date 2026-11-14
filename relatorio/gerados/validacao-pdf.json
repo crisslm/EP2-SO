@@ -1,0 +1,45 @@
+{
+  "paginas": 7,
+  "tabela_proporcoes_unicas": 101,
+  "valores_conferidos": 303,
+  "csv_preservados": true,
+  "identificacao": "template genérico autorizado pelo usuário",
+  "geometria": [
+    {
+      "pagina": 1,
+      "palavras": 88,
+      "ultimo_texto_y_pt": 775.0
+    },
+    {
+      "pagina": 2,
+      "palavras": 214,
+      "ultimo_texto_y_pt": 388.47
+    },
+    {
+      "pagina": 3,
+      "palavras": 16,
+      "ultimo_texto_y_pt": 196.98
+    },
+    {
+      "pagina": 4,
+      "palavras": 458,
+      "ultimo_texto_y_pt": 712.9
+    },
+    {
+      "pagina": 5,
+      "palavras": 294,
+      "ultimo_texto_y_pt": 762.74
+    },
+    {
+      "pagina": 6,
+      "palavras": 563,
+      "ultimo_texto_y_pt": 782.91
+    },
+    {
+      "pagina": 7,
+      "palavras": 267,
+      "ultimo_texto_y_pt": 425.98
+    }
+  ],
+  "pdf_sha256": "3be4efc58f2560b80d6e6c58d9df14fe8839f56e8af5b0a5ec154280511ff93a"
+}

@@ -18,3 +18,20 @@ nem substituição de rodadas por zero.
 
 Para executar as verificações sem influenciar as medições, use este script em
 uma execução separada da coleta de resultados do relatório.
+
+
+## Coleta sem interface gráfica
+
+Com JDK 21+ e Bash, sem Maven/JFreeChart:
+
+```bash
+bash scripts/test-collection.sh
+bash scripts/run-benchmark.sh --smoke relatorio/dados/teste-local
+bash scripts/run-benchmark.sh relatorio/dados/coleta-final
+```
+
+O último comando executa as 10.100 rodadas exigidas. Use diretório novo em cada
+execução. O modo `--smoke` é apenas diagnóstico. CSV individuais, médias e
+metadados são salvos no diretório escolhido; só use coletas com `CONCLUIDO`.
+Detalhes, rastreabilidade e limitações em [relatorio/README.md](../relatorio/README.md).
+`test-collection.sh` usa Python 3 para verificar os CSV; a coleta em si só exige Java/Bash.

@@ -1,0 +1,133 @@
+\documentclass[12pt,oneside,a4paper,brazil]{abntex2}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx,booktabs,amsmath}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{left=3cm,right=2cm,top=3cm,bottom=2cm,headheight=15pt,headsep=1cm}
+\input{integrantes}
+\hypersetup{hidelinks,pdftitle={Avaliação de desempenho: Leitores e Escritores},
+  pdfauthor={Integrantes a preencher},pdfsubject={Segundo Exercício-Programa}}
+\renewcommand{\familydefault}{\rmdefault}
+\renewcommand{\ABNTEXchapterfont}{\normalfont\bfseries}
+\renewcommand{\ABNTEXsectionfont}{\normalfont\bfseries}
+\setsecheadstyle{\normalfont\bfseries\normalsize}
+\renewcommand{\thesection}{\arabic{section}}
+\setbeforesecskip{0.8\baselineskip}
+\setaftersecskip{0.4\baselineskip}
+\setlength{\parindent}{1.25cm}
+\setlength{\emergencystretch}{1em}
+\setlength{\parskip}{0.3\baselineskip}
+\SingleSpacing
+\makepagestyle{relatorio}
+\makeoddhead{relatorio}{}{}{\footnotesize\thepage}
+\makeoddfoot{relatorio}{}{}{}
+\aliaspagestyle{chapter}{relatorio}
+\newcommand{\tituloavulso}[1]{\begin{center}\bfseries #1\end{center}\vspace{0.5em}}
+\newcommand{\fontepropria}[1]{{\footnotesize\noindent #1\par}}
+\newcommand{\entrada}[2]{\noindent\textbf{#1}\dotfill\pageref{#2}\par}
+
+\begin{document}
+\pagestyle{empty}
+\setcounter{page}{1}
+% Folha de rosto, conforme a organização da NBR 10719:2015.
+\begin{center}
+UNIVERSIDADE DE SÃO PAULO\\[0.6cm]
+Segundo Exercício-Programa\\
+Sistemas Operacionais
+\vspace{2.1cm}
+
+\textbf{AVALIAÇÃO DE DESEMPENHO:}\\[0.3cm]
+\textbf{LEITORES E ESCRITORES E BLOQUEIO EXCLUSIVO}
+\vspace{1.7cm}
+
+\ListaIntegrantes
+\end{center}
+\vspace{1.2cm}
+\hfill\begin{minipage}{0.5\textwidth}\raggedright
+Relatório de avaliação experimental das implementações concorrentes, elaborado segundo o enunciado de Norton Trevisan Roman.
+\end{minipage}
+\vfill
+\begin{center}
+\footnotesize\AvisoIdentificacao\par
+\vspace{0.8cm}
+\normalsize São Paulo\\2026
+\end{center}
+\clearpage
+
+\tituloavulso{RESUMO}
+\noindent
+Este relatório compara duas formas de controlar o acesso concorrente a uma base de 36.242 palavras mantida em memória: Leitores e Escritores, com preferência a leitores, e bloqueio exclusivo para qualquer acesso. O experimento avalia 101 proporções, de zero a cem leitores, sempre com cem threads por rodada e cinquenta repetições por proporção e implementação. Cada thread realiza cem acessos aleatórios e solicita uma pausa de um milissegundo dentro da região crítica. As medições começam depois da criação e distribuição dos objetos de thread e terminam após a conclusão de todos os trabalhadores. Foram analisadas 10.100 rodadas da coleta oficial de 9 de novembro de 2026, com conferência de completude e recálculo das médias. A implementação de Leitores e Escritores apresentou menor tempo médio nas 101 proporções, com redução entre 4,17\% e 93,31\% em relação ao bloqueio exclusivo. Com cem leitores, as médias foram 7,78~ms e 116,26~ms, respectivamente. A evolução das curvas é compatível com a sobreposição das leituras e das pausas dos leitores, enquanto as escritas permanecem serializadas. Os resultados descrevem este ambiente e esta ordem de execução; não estabelecem superioridade universal nem demonstram a causa da pequena vantagem observada quando todas as threads são escritoras.
+
+\noindent\textbf{Palavras-chave:} concorrência; leitores e escritores; exclusão mútua; threads; avaliação de desempenho.
+\clearpage
+
+\tituloavulso{SUMÁRIO}
+\entrada{1 INTRODUÇÃO}{sec:introducao}
+\entrada{2 IMPLEMENTAÇÕES E METODOLOGIA}{sec:metodo}
+\entrada{3 RESULTADOS E ANÁLISE}{sec:resultados}
+\entrada{4 DISCUSSÃO E CONSIDERAÇÕES FINAIS}{sec:conclusao}
+\clearpage
+\pagestyle{relatorio}
+
+\section{INTRODUÇÃO}\label{sec:introducao}
+O objetivo é comparar o tempo total de execução de Leitores e Escritores (\textit{Readers and Writers}, RW) e bloqueio exclusivo (\textit{Single Lock}, SL), conforme o enunciado. A pergunta experimental é em quais proporções de leitura e escrita RW reduz o tempo médio de uma rodada de 100 threads.
+
+\section{IMPLEMENTAÇÕES E METODOLOGIA}\label{sec:metodo}
+A base é um \texttt{ArrayList<String>} com 36.242 elementos de \texttt{bd.txt}, cada um contendo uma palavra e sua pontuação de \textit{A Treatise Concerning the Principles of Human Knowledge}, de George Berkeley (1710), conforme o enunciado. O arquivo é carregado e validado antes das medições. Cada versão recebe uma cópia da base original; alterações permanecem em RAM entre suas rodadas, sem restauração por repetição ou gravação da base em disco.
+
+Em toda rodada, os managers criam 100 objetos de thread novos, em posições aleatórias vazias de um arranjo, e iniciam todos na ordem desse arranjo. Cada trabalhador usa um gerador aleatório e realiza 100 acessos a posições da base. O leitor guarda a palavra em variável local, sem uso posterior; o escritor grava literalmente \texttt{MODIFICADO}. A base inteira é a região crítica: a entrada antecede o primeiro acesso e a saída ocorre somente após os 100 acessos e \texttt{sleep(1)}, ainda sob proteção.
+
+Em RW, \texttt{ReadWriteController} controla o número de leitores ativos e a presença de um escritor. Leitores coexistem; um escritor exige ausência de leitores e de outro escritor. Novos leitores podem entrar com escritores aguardando, desde que não haja escritor ativo. Essa preferência não oferece ordem FIFO nem garantia de ausência de inanição de escritores. Em SL, os quatro passos (entrada, acessos, pausa e saída) usam o mesmo monitor exclusivo, por meio de \texttt{synchronized}; nenhum outro trabalhador acessa a base nesse intervalo.
+
+O coletor \texttt{BenchmarkMain} percorre 0 a 100 leitores, com $E=100-L$ escritores, e executa 50 repetições por versão e proporção: 10.100 rodadas e 1.010.000 threads. Executa primeiro toda a fase RW e depois SL, sempre em ordem crescente de leitores, sem aquecimento formal separado. Em cada chamada, \texttt{System.currentTimeMillis()} mede após o povoamento do arranjo e até o retorno dos \texttt{join()} de todos os trabalhadores. Inclui início, escalonamento, acessos, pausas e espera pelo último término; exclui criação dos objetos de thread e leitura do arquivo. Falhas ou interrupções invalidam a rodada. Não há logs ou impressões no trecho medido; os CSV são gravados após as medições.
+
+A coleta oficial ocorreu em 09/11/2026, das 20:06:14 às 20:21:19 (São Paulo), cerca de 15~min~5~s. O registro informa Java \texttt{27.0.1.0.2+1}, OpenJDK 64-Bit Server VM, Linux \texttt{7.2.15-1-omarchy}, arquitetura \texttt{amd64} e 12 processadores disponíveis à máquina virtual; o script compila com \texttt{-{}-release 21}. Os dados de \texttt{coleta-final-02} contêm 202 grupos completos de 50 tempos, chaves únicas, marcador \texttt{CONCLUIDO} e modo completo. Todas as 101 médias e reduções foram recalculadas e conferidas com os CSV; o hash SHA-256 da base coincide com o registro.
+\clearpage
+
+\section{RESULTADOS E ANÁLISE}\label{sec:resultados}
+Para cada proporção $L$, a média é $\bar t_X(L)=\frac{1}{50}\sum_{i=1}^{50}t_{X,L,i}$, com $X\in\{\mathrm{RW},\mathrm{SL}\}$. A redução percentual de tempo é
+\begin{equation}
+G(L)=100\,\frac{\bar t_{\mathrm{SL}}(L)-\bar t_{\mathrm{RW}}(L)}{\bar t_{\mathrm{SL}}(L)}.
+\end{equation}
+Valores positivos favorecem RW; redução percentual não é um multiplicador de velocidade. O Gráfico~1 apresenta as médias das 50 repetições em todas as 101 proporções, nos mesmos eixos.
+
+\begin{center}
+{\footnotesize Gráfico 1 -- Tempos médios por proporção de leitores e escritores}\par
+\includegraphics[width=\textwidth]{graficos/tempos-medios.pdf}
+\end{center}
+\fontepropria{Fonte: elaboração própria com os dados oficiais de \texttt{coleta-final-02/medias.csv}.}
+\fontepropria{Nota: linhas ligam as 101 médias; não representam intervalos de confiança.}
+
+RW apresentou menor média em todas as 101 proporções. A menor redução foi 4,17\%, em 1 leitor e 99 escritores (111,30~ms contra 116,14~ms); a maior foi 93,31\%, em 100 leitores e nenhum escritor (7,78~ms contra 116,26~ms). Com 25, 50 e 75 leitores, as reduções foram 23,26\%, 45,44\% e 68,57\%, respectivamente.
+
+A curva SL permanece entre 115,90 e 116,72~ms, enquanto RW apresenta tendência de queda à medida que cresce a participação dos leitores. Isso é compatível com a sobreposição das leituras e, sobretudo, das pausas dos leitores dentro da região crítica. SL serializa tanto leitores quanto escritores, mantendo aproximadamente cem pausas protegidas em sequência. Em RW, as escritas continuam serializadas e limitam o benefício nas proporções com muitos escritores.
+
+A Tabela~1 reúne todas as médias e reduções, com duas casas decimais. Cada proporção aparece uma vez; os painéis devem ser lidos de cima para baixo, começando pelo da esquerda. Os cálculos usam os valores completos antes do arredondamento. A análise refere-se às médias observadas, sem afirmação de significância estatística.
+\clearpage
+
+\begin{center}
+{\footnotesize Tabela 1 -- Médias de 50 repetições por versão e redução de tempo com RW}\par
+\vspace{0pt}
+\begingroup
+\fontsize{10}{11.5}\selectfont
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.02}
+\input{gerados/tabela-completa}
+\endgroup
+\end{center}
+\fontepropria{Fonte: elaboração própria com \texttt{coleta-final-02/medias.csv}, conferido com \texttt{rodadas.csv}.}
+\fontepropria{Nota: L = leitores; E = escritores; RW e SL em milissegundos; G = redução de tempo (\%).}
+\clearpage
+
+\section{DISCUSSÃO E CONSIDERAÇÕES FINAIS}\label{sec:conclusao}
+Com 0 leitores e 100 escritores, as médias foram 111,52~ms em RW e 116,48~ms em SL. A redução de 4,26\% não pode ser explicada por leituras simultâneas. Custos de sincronização, escalonamento, compilação dinâmica da máquina virtual e diferenças entre as fases podem influenciar o resultado; a coleta não isola suas contribuições.
+
+A ordem fixa RW--SL e a ausência de aquecimento formal limitam a separação entre efeito da política e evolução do ambiente de execução. Modelo da CPU, RAM física, carga do sistema e estado exato do commit na coleta não foram registrados. Os 12 processadores disponíveis à máquina virtual não comprovam 12 núcleos físicos. Além disso, \texttt{sleep(1)} solicita uma pausa de 1~ms, mas a retomada depende do escalonador: cem leitores não implicam tempo total de 1~ms. O tempo medido também inclui o início e o escalonamento das threads, além da espera até o último término.
+
+Uma segunda execução completa, realizada em 10/11/2026, apresentou menor tempo médio para RW nas mesmas 101 proporções, com diferenças absolutas médias entre coletas de 0,285~ms para RW e 0,203~ms para SL, reforçando a consistência do comportamento observado.
+
+Conclui-se que, na coleta principal, RW reduziu o tempo médio em todas as proporções, de 4,17\% a 93,31\%. O Gráfico~1 e a Tabela~1 mostram vantagem crescente em termos gerais conforme aumenta o número de leitores. Esse comportamento sustenta o benefício da concorrência entre leituras para a carga proposta, especialmente quando predominam leitores, sem estabelecer superioridade em qualquer máquina ou carga e sem resolver a possibilidade de inanição de escritores.
+
+\end{document}
